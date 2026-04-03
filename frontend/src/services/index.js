@@ -46,3 +46,8 @@ export const dashboardService = {
     getTenantDashboard: () => api.get('/dashboard/tenant'),
     getPlatformEarnings: () => api.get('/dashboard/earnings'),
 }
+
+export const invitationService = {
+    createInvitation: (data) => api.post('/invitations/', data),
+    getInvitation: (token) => api.get(`/invitations/${token}`),
+}

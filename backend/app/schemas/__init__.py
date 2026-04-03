@@ -262,3 +262,29 @@ class TenantDashboardStats(BaseModel):
     active_leases: int
     upcoming_payments: List[dict]
     declared_this_month: bool
+
+# Invitation Schemas
+class CreateInvitationRequest(BaseModel):
+    property_id: int
+    email: Optional[EmailStr] = None
+
+class InvitationResponse(BaseModel):
+    id: int
+    token: str
+    property_id: int
+    email: Optional[str]
+    is_used: bool
+    created_at: datetime
+    invite_link: str
+    monthly_rent: Optional[float] = None  # Property's monthly rent
+    
+    class Config:
+        from_attributes = True
+
+class SignupWithInviteRequest(BaseModel):
+    token: str
+    first_name: str
+    last_name: str
+    email: EmailStr
+    phone_number: str
+    password: str

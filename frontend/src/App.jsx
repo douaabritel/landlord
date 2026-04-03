@@ -13,6 +13,7 @@ import LandlordDashboard from './pages/LandlordDashboard'
 import PropertiesPage from './pages/PropertiesPage'
 import CreatePropertyPage from './pages/CreatePropertyPage'
 import PropertyDetailPage from './pages/PropertyDetailPage'
+import IssuesPage from './pages/IssuesPage'
 
 // Tenant Pages
 import TenantDashboard from './pages/TenantDashboard'
@@ -60,6 +61,15 @@ function App() {
           element={
             <PrivateRoute>
               <PropertyDetailPage />
+            </PrivateRoute>
+          }
+        />
+        
+        <Route
+          path="/issues"
+          element={
+            <PrivateRoute requiredRole="landlord">
+              <IssuesPage />
             </PrivateRoute>
           }
         />

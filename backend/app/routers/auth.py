@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core import get_db
-from app.schemas import SignupRequest, LoginRequest, TokenResponse, UserResponse
+from app.schemas import SignupRequest, LoginRequest, TokenResponse, UserResponse, SignupWithInviteRequest
 from app.services.auth_service import AuthService
+from app.services.invitation_service import InvitationService
 from app.models import User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -32,6 +33,23 @@ def signup(signup_data: SignupRequest, db: Session = Depends(get_db)):
 def login(login_data: LoginRequest, db: Session = Depends(get_db)):
     """Login and get JWT token"""
     result = AuthService.login_user(db, login_data.email, login_data.password)
+    return result
+
+@router.post("/signup-with-invite", response_model=TokenResponse)
+def signup_with_invite(signup_data: SignupWithInviteRequest, db: Session = Depends(get_db)):
+    """Register a tenant with an invitation token"""
+    user = InvitationService.signup_with_invitation(
+        db=db,
+        token=signup_data.token,
+        first_name=signup_data.first_name,
+        last_name=signup_data.last_name,
+        email=signup_data.email,
+        phone_number=signup_data.phone_number,
+        password=signup_data.password
+    )
+    
+    # Auto-login the new user
+    result = AuthService.login_user(db, signup_data.email, signup_data.password)
     return result
 
 @router.get("/me", response_model=UserResponse)

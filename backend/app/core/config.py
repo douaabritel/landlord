@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
     
     # CORS
-    CORS_ORIGINS: list = ["http://localhost:3000", "https://yourdomain.vercel.app"]
+    CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "https://yourdomain.vercel.app"]
     CORS_ALLOW_CREDENTIALS: bool = True
     CORS_ALLOW_METHODS: list = ["*"]
     CORS_ALLOW_HEADERS: list = ["*"]

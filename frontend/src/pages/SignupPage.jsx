@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { authService } from '../services'
+import React, { useState, useEffect } from 'react'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
+import { authService, invitationService, propertyService } from '../services'
 import { useAuthStore } from '../context/store'
 
 export const SignupPage = () => {
@@ -15,8 +15,37 @@ export const SignupPage = () => {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [invitationInfo, setInvitationInfo] = useState(null)
+  const [loadingInvitation, setLoadingInvitation] = useState(false)
   const navigate = useNavigate()
   const { setUser, setToken } = useAuthStore()
+  const [searchParams] = useSearchParams()
+
+  useEffect(() => {
+    // Check if there's an invitation token
+    const token = searchParams.get('token')
+    if (token) {
+      loadInvitation(token)
+    }
+  }, [searchParams])
+
+  const loadInvitation = async (token) => {
+    setLoadingInvitation(true)
+    try {
+      const response = await invitationService.getInvitation(token)
+      setInvitationInfo(response.data)
+      // Pre-fill email from invitation
+      setFormData(prev => ({
+        ...prev,
+        email: response.data.email || '',
+        role: 'tenant', // Invitations are always for tenants
+      }))
+    } catch (err) {
+      setError('Invalid or expired invitation link')
+    } finally {
+      setLoadingInvitation(false)
+    }
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -29,29 +58,91 @@ export const SignupPage = () => {
     setLoading(true)
 
     try {
-      await authService.signup(formData)
-      // After signup, login
+      console.log('=== SIGNUP START ===')
+      console.log('Signing up with:', { email: formData.email, role: formData.role })
+      
+      const signupRes = await authService.signup(formData)
+      console.log('✅ Signup successful:', signupRes.status, signupRes.data)
+      
+      console.log('=== LOGIN START ===')
       const loginResponse = await authService.login({
         email: formData.email,
         password: formData.password,
       })
       
+      console.log('✅ Login successful:', loginResponse.status)
+      console.log('Login data:', loginResponse.data)
+      
       const { access_token, user_id, role } = loginResponse.data
+      
+      if (!access_token || !user_id) {
+        throw new Error('Missing token or user_id in login response')
+      }
+      
       setToken(access_token)
       setUser({ id: user_id, email: formData.email, role })
+      console.log('✅ Token and user set')
       
-      navigate(role === 'landlord' ? '/dashboard' : '/tenant-dashboard')
+      // If this is an invitation signup, assign the tenant to the property
+      if (invitationInfo && invitationInfo.property_id) {
+        try {
+          console.log('=== ASSIGN TENANT START ===')
+          const now = new Date()
+          const assignRes = await propertyService.assignTenant(invitationInfo.property_id, {
+            tenant_id: user_id,
+            monthly_rent: invitationInfo.monthly_rent || 0,
+            start_date: now.toISOString(),
+          })
+          console.log('✅ Tenant assigned:', assignRes.data)
+        } catch (assignErr) {
+          console.error('⚠️ Failed to assign tenant (non-blocking):', assignErr.response?.data || assignErr.message)
+        }
+      }
+      
+      const destination = role === 'landlord' ? '/dashboard' : '/tenant-dashboard'
+      console.log('=== REDIRECTING TO:', destination)
+      navigate(destination)
+      
     } catch (err) {
-      setError(err.response?.data?.detail || 'Signup failed')
+      console.error('❌ ERROR:', err)
+      console.error('Error response:', err.response)
+      console.error('Error data:', err.response?.data)
+      const errorMsg = err.response?.data?.detail || err.message || 'Signup failed'
+      console.error('Final error message:', errorMsg)
+      setError(errorMsg)
     } finally {
       setLoading(false)
     }
+  }
+
+  if (loadingInvitation) {
+    return (
+      <div className="auth-container">
+        <div className="card">
+          <div className="loading"><div className="spinner"></div></div>
+          <p style={{ textAlign: 'center' }}>Loading invitation...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="auth-container">
       <div className="card">
         <h2>Sign Up</h2>
+        
+        {error && (
+          <div className="alert error" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            <strong>ERROR:</strong> {error}
+          </div>
+        )}
+        
+        {invitationInfo && (
+          <div className="alert success">
+            You've been invited to join a property! Complete your account to get started.
+          </div>
+        )}
+        
         {error && <div className="alert error">{error}</div>}
         
         <form onSubmit={handleSubmit}>
@@ -87,7 +178,7 @@ export const SignupPage = () => {
               value={formData.email}
               onChange={handleChange}
               required
-              disabled={loading}
+              disabled={loading || invitationInfo}
             />
           </div>
           
@@ -115,20 +206,22 @@ export const SignupPage = () => {
             />
           </div>
           
-          <div className="form-group">
-            <label>Account Type</label>
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              disabled={loading}
-            >
-              <option value="tenant">Tenant</option>
-              <option value="landlord">Landlord</option>
-            </select>
-          </div>
+          {!invitationInfo && (
+            <div className="form-group">
+              <label>Account Type</label>
+              <select
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                disabled={loading}
+              >
+                <option value="tenant">Tenant</option>
+                <option value="landlord">Landlord</option>
+              </select>
+            </div>
+          )}
           
-          {formData.role === 'landlord' && (
+          {!invitationInfo && formData.role === 'landlord' && (
             <div className="form-group">
               <label>CIN/National ID (optional)</label>
               <input
