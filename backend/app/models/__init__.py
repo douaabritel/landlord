@@ -78,10 +78,10 @@ class Property(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     landlord = relationship("LandlordProfile", back_populates="properties")
-    leases = relationship("Lease", back_populates="property")
-    issues = relationship("IssueDeclaration", back_populates="property")
-    property_checkups = relationship("PropertyCheckup", back_populates="property")
-    documents = relationship("Document", back_populates="property")
+    leases = relationship("Lease", back_populates="property", cascade="all, delete-orphan")
+    issues = relationship("IssueDeclaration", back_populates="property", cascade="all, delete-orphan")
+    property_checkups = relationship("PropertyCheckup", back_populates="property", cascade="all, delete-orphan")
+    documents = relationship("Document", back_populates="property", cascade="all, delete-orphan")
     
     @property
     def has_active_lease(self):
@@ -103,7 +103,7 @@ class Lease(Base):
     
     property = relationship("Property", back_populates="leases")
     tenant = relationship("TenantProfile", back_populates="leases")
-    payments = relationship("Payment", back_populates="lease")
+    payments = relationship("Payment", back_populates="lease", cascade="all, delete-orphan")
 
 class Payment(Base):
     __tablename__ = "payments"

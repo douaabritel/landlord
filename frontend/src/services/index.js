@@ -52,3 +52,7 @@ export const invitationService = {
     createInvitation: (data) => api.post('/invitations/', data),
     getInvitation: (token) => api.get(`/invitations/${token}`),
 }
+
+export const aiService = {
+    getInsights: () => api.post('/ai/insights'),
+}

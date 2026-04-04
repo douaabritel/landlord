@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core import engine, settings
 from app.models import Base
-from app.routers import auth, properties, payments, declarations, issues, notifications, dashboard, invitations
+from app.routers import auth, properties, payments, declarations, issues, notifications, dashboard, invitations, ai
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -32,6 +32,7 @@ app.include_router(issues.router)
 app.include_router(notifications.router)
 app.include_router(dashboard.router)
 app.include_router(invitations.router)
+app.include_router(ai.router)
 
 @app.get("/health")
 def health_check():

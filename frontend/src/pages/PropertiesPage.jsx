@@ -42,10 +42,10 @@ export const PropertiesPage = () => {
     <div className="container">
       <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: '700', color: '#1f2937', marginBottom: '8px' }}>
+          <h1 style={{ fontSize: '32px', fontWeight: '700', color: 'var(--text-dark)', marginBottom: '8px' }}>
             {isLandlord ? 'My Properties' : 'Assigned Properties'}
           </h1>
-          <p style={{ color: '#6b7280', fontSize: '14px' }}>Manage and view your property listings</p>
+          <p style={{ color: 'var(--text-light)', fontSize: '14px' }}>Manage and view your property listings</p>
         </div>
         {isLandlord && (
           <Link to="/properties/new" className="button success">
@@ -54,12 +54,12 @@ export const PropertiesPage = () => {
         )}
       </div>
       
-      {error && <div className="alert error">❌ {error}</div>}
+      {error && <div className="alert error">{error}</div>}
       
       <div style={{ marginTop: '24px' }}>
         {properties.length === 0 ? (
           <div className="card" style={{ textAlign: 'center', padding: '48px 24px' }}>
-            <p style={{ fontSize: '16px', color: '#6b7280', marginBottom: '16px' }}>
+            <p style={{ fontSize: '16px', color: 'var(--text-light)', marginBottom: '16px' }}>
               {isLandlord ? 'No properties yet' : 'No properties assigned yet'}
             </p>
             {isLandlord && (
@@ -84,10 +84,10 @@ export const PropertiesPage = () => {
               <tbody>
                 {properties.map(property => (
                   <tr key={property.id}>
-                    <td style={{ fontWeight: '600' }}>{property.title}</td>
-                    <td>{property.address}</td>
-                    <td>{property.city}</td>
-                    <td style={{ fontWeight: '600', color: '#6366f1' }}>${property.monthly_rent.toFixed(2)}</td>
+                    <td style={{ fontWeight: '600', color: 'var(--text-dark)' }}>{property.title}</td>
+                    <td style={{ color: 'var(--text-light)' }}>{property.address}</td>
+                    <td style={{ color: 'var(--text-light)' }}>{property.city}</td>
+                    <td style={{ fontWeight: '600', color: 'var(--primary-color)' }}>${property.monthly_rent.toFixed(2)}</td>
                     <td>
                       <span className={`badge ${property.is_available ? 'success' : 'danger'}`}>
                         {property.is_available ? 'Available' : 'Occupied'}
@@ -95,25 +95,43 @@ export const PropertiesPage = () => {
                     </td>
                     {isLandlord && (
                       <td>
-                        <div style={{ display: 'flex', gap: '6px' }}>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                           <Link 
                             to={`/properties/${property.id}`} 
                             className="button"
-                            style={{ fontSize: '12px', padding: '6px 10px', backgroundColor: '#3b82f6' }}
+                            style={{ 
+                              fontSize: '12px', 
+                              padding: '8px 14px', 
+                              background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)',
+                              color: 'white',
+                              textDecoration: 'none',
+                              borderRadius: '6px',
+                              fontWeight: '600',
+                              border: 'none',
+                              cursor: 'pointer',
+                              transition: 'all 0.3s ease'
+                            }}
+                            onMouseEnter={(e) => e.target.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.target.style.transform = 'translateY(0)'}
                           >
                             View
-                          </Link>
-                          <Link 
-                            to={`/properties/${property.id}/edit`} 
-                            className="button"
-                            style={{ fontSize: '12px', padding: '6px 10px', backgroundColor: '#f59e0b' }}
-                          >
-                            Edit
                           </Link>
                           <button 
                             onClick={() => deleteProperty(property.id)} 
                             className="button danger"
-                            style={{ fontSize: '12px', padding: '6px 10px' }}
+                            style={{ 
+                              fontSize: '12px', 
+                              padding: '8px 14px',
+                              background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                              color: 'white',
+                              border: 'none',
+                              borderRadius: '6px',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                              transition: 'all 0.3s ease'
+                            }}
+                            onMouseEnter={(e) => e.target.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.target.style.transform = 'translateY(0)'}
                           >
                             Delete
                           </button>

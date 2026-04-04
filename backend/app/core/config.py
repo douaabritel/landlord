@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Commission
     COMMISSION_RATE: float = 0.15  # 15%
     
+    # Gemini AI
+    GEMINI_API_KEY: Optional[str] = None
+    
     # AWS S3 (for file uploads)
     AWS_ACCESS_KEY_ID: Optional[str] = None
     AWS_SECRET_ACCESS_KEY: Optional[str] = None

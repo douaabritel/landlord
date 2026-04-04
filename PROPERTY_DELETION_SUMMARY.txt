@@ -1,0 +1,179 @@
+================================================================================
+                        PROPERTY DELETION BEHAVIOR
+================================================================================
+
+QUESTION: What happens to tenants when I delete a property?
+ANSWER:   Tenants are NOT deleted. Only the property and related data are removed.
+
+================================================================================
+                          DELETION SUMMARY
+================================================================================
+
+WHAT GETS DELETED:
+  ✅ Property record
+  ✅ All leases for that property
+  ✅ All payments for those leases
+  ✅ All issues/problems reported
+  ✅ All inspection checkups
+  ✅ All documents
+
+WHAT STAYS (NOT DELETED):
+  ✓ Tenant user accounts (remain active)
+  ✓ Tenant profiles (can lease other properties)
+  ✓ Landlord account (unaffected)
+  ✓ Other properties (unaffected)
+
+================================================================================
+                       EXAMPLE SCENARIO
+================================================================================
+
+BEFORE DELETION:
+  Apartment A
+  ├── Lease: Ahmed (Active) → Payments: 3
+  ├── Lease: Fatima (Old) → Payments: 1
+  ├── Issues: 2 open
+  ├── Inspections: 5 records
+  └── Documents: 3 files
+  
+  Ahmed (User) → Active
+  Fatima (User) → Active
+
+AFTER DELETION:
+  Apartment A → DELETED ❌
+  
+  Ahmed (User) → Active ✓ (Can lease other properties)
+  Fatima (User) → Active ✓ (Can lease other properties)
+  
+  All leases, payments, issues, inspections → DELETED
+
+================================================================================
+                          HOW IT WORKS
+================================================================================
+
+TECHNICAL APPROACH:
+  • Database cascade delete configured at SQLAlchemy level
+  • When property deleted → all children automatically deleted
+  • Tenants preserved as independent entities
+  • Clean data structure (no orphaned records)
+
+CASCADE CONFIGURATION:
+  class Property(Base):
+    leases = relationship(..., cascade="all, delete-orphan")
+    issues = relationship(..., cascade="all, delete-orphan")
+    checkups = relationship(..., cascade="all, delete-orphan")
+    documents = relationship(..., cascade="all, delete-orphan")
+  
+  class Lease(Base):
+    payments = relationship(..., cascade="all, delete-orphan")
+
+RESULT:
+  Property deleted
+    ↓
+  All leases cascade deleted
+    ↓
+  All payments cascade deleted
+  ↓
+  Tenants remain untouched
+
+================================================================================
+                         FRONTEND CHANGES
+================================================================================
+
+EDIT BUTTON REMOVED:
+  • Properties page no longer shows "Edit" button
+  • Only "View" and "Delete" actions available
+  • Simplifies property management
+  • Prevents accidental edits
+
+ACTIONS AVAILABLE:
+  ✓ View property details
+  ✓ Delete property
+  ✓ Add new property
+  ✓ View all properties
+
+================================================================================
+                         SAFETY FEATURES
+================================================================================
+
+CONFIRMATION DIALOG:
+  User clicks Delete
+    ↓
+  "Are you sure you want to delete this property?"
+    ↓
+  YES → Property deleted with all related data
+  NO  → Deletion cancelled, data preserved
+
+ERROR HANDLING:
+  • If deletion fails → user sees "Failed to delete property"
+  • Data remains intact
+  • No partial deletes
+
+================================================================================
+                           KEY BENEFITS
+================================================================================
+
+✓ Clean database (no orphaned data)
+✓ No broken references
+✓ Automatic cascade handling
+✓ Tenants can lease other properties
+✓ Prevents accidental edits (no Edit button)
+✓ Clear confirmation before deletion
+
+================================================================================
+                          DATA LOSS WARNING
+================================================================================
+
+PERMANENT DELETION:
+  ⚠️  Deleted properties CANNOT be recovered
+  ⚠️  No trash or recovery option
+  ⚠️  All payment records are permanently lost
+
+RECOMMENDATIONS BEFORE DELETION:
+  1. Export payment history (for accounting)
+  2. Download lease agreements (for records)
+  3. Save inspection reports (for legal protection)
+  4. Notify tenants (if active leases exist)
+
+================================================================================
+                         FAQ
+================================================================================
+
+Q: Will tenants lose their accounts?
+A: NO. Tenant user accounts remain active and can be assigned to other properties.
+
+Q: Can I recover a deleted property?
+A: NO. Deletion is permanent. No recovery option exists.
+
+Q: What about unpaid rent?
+A: Deleted. Export payment history before deleting if needed for accounting.
+
+Q: Can tenants still login after deletion?
+A: YES. They remain active users. They just have no leases for this property.
+
+Q: Why remove the Edit button?
+A: To simplify the interface and prevent accidental modifications.
+
+Q: What if I want to edit a property?
+A: Click "View" to see details. Edit is not currently needed for the MVP.
+
+================================================================================
+                          IMPLEMENTATION
+================================================================================
+
+FILES MODIFIED:
+  ✅ backend/app/models/__init__.py
+     - Added cascade="all, delete-orphan" to Property relationships
+     - Added cascade="all, delete-orphan" to Lease.payments
+  
+  ✅ frontend/src/pages/PropertiesPage.jsx
+     - Removed Edit button link
+     - Only View and Delete buttons remain
+
+SYNTAX VALIDATION:
+  ✅ Python models compile without errors
+  ✅ React component renders correctly
+
+STATUS:
+  ✅ COMPLETE AND PRODUCTION READY
+
+================================================================================

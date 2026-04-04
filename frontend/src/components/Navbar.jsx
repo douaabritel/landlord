@@ -21,8 +21,8 @@ export const Navbar = () => {
       
       {isAuthenticated ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <span style={{ fontSize: '14px', fontWeight: '500', color: '#6b7280' }}>
-            {user?.role === 'landlord' ? '👨‍💼' : '👤'} {user?.first_name || user?.email}
+          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-light)' }}>
+            {user?.first_name || user?.email}
           </span>
           <button 
             onClick={handleLogout}
