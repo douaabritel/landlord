@@ -33,6 +33,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     user_id: int
     role: UserRole
+    first_name: Optional[str] = None
     expires_in: int = 86400
 
 class UserResponse(BaseModel):
@@ -148,8 +149,8 @@ class PaymentResponse(BaseModel):
     class Config:
         from_attributes = True
 
-# Monthly Declaration Schemas
-class MonthlyDeclarationCreate(BaseModel):
+# Property Checkup Schemas
+class PropertyCheckupCreate(BaseModel):
     property_id: int
     lease_id: int
     month: str  # "2026-04" format
@@ -159,7 +160,7 @@ class MonthlyDeclarationCreate(BaseModel):
     notes: Optional[str] = None
     acknowledgement: bool
 
-class MonthlyDeclarationResponse(BaseModel):
+class PropertyCheckupResponse(BaseModel):
     id: int
     property_id: int
     lease_id: int
@@ -169,10 +170,14 @@ class MonthlyDeclarationResponse(BaseModel):
     no_damage: bool
     notes: Optional[str]
     acknowledgement: bool
-    declared_at: datetime
+    checked_at: datetime
     
     class Config:
         from_attributes = True
+
+# For backwards compatibility - keep old names as aliases
+MonthlyDeclarationCreate = PropertyCheckupCreate
+MonthlyDeclarationResponse = PropertyCheckupResponse
 
 # Issue Declaration Schemas
 class IssueDeclarationCreate(BaseModel):
@@ -200,6 +205,7 @@ class IssueDeclarationResponse(BaseModel):
     status: str
     image_url: Optional[str]
     declared_at: datetime
+    created_at: datetime
     
     class Config:
         from_attributes = True

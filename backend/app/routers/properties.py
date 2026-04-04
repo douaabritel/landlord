@@ -41,6 +41,42 @@ def get_properties(
     properties = PropertyService.get_landlord_properties(db, landlord.id)
     return properties
 
+@router.get("/tenant/leases", response_model=List[dict])
+def get_tenant_leases(
+    current_user: dict = Depends(get_current_tenant),
+    db: Session = Depends(get_db)
+):
+    """Get all leases for the current tenant"""
+    from app.models import TenantProfile
+    
+    tenant = db.query(TenantProfile).filter(
+        TenantProfile.user_id == current_user["user_id"]
+    ).first()
+    
+    if not tenant:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant profile not found")
+    
+    leases = db.query(Lease).filter(
+        Lease.tenant_id == tenant.id,
+        Lease.is_active == True
+    ).all()
+    
+    # Return lease data with property information
+    lease_data = []
+    for lease in leases:
+        lease_data.append({
+            "lease_id": lease.id,
+            "property_id": lease.property_id,
+            "property_title": lease.property.title,
+            "property_address": lease.property.address,
+            "property_city": lease.property.city,
+            "monthly_rent": lease.monthly_rent,
+            "start_date": lease.start_date,
+            "is_active": lease.is_active
+        })
+    
+    return lease_data
+
 @router.get("/{property_id}", response_model=PropertyResponse)
 def get_property(
     property_id: int,

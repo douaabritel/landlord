@@ -1,5 +1,7 @@
 # Property Management System
 
+**Full consolidated guide (all docs in one place):** [DOCUMENTATION.md](DOCUMENTATION.md)
+
 A full-stack MVP for a B2C Moroccan property management platform. Enables landlords to manage properties and tenants, while tenants can declare property conditions, pay rent, and report issues.
 
 **Status**: Production-ready MVP ✅

@@ -63,7 +63,8 @@ class AuthService:
             "access_token": token,
             "token_type": "bearer",
             "user_id": user.id,
-            "role": user.role.value
+            "role": user.role.value,
+            "first_name": user.first_name
         }
     
     @staticmethod

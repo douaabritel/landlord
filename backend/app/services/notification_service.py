@@ -75,6 +75,17 @@ class NotificationService:
         )
     
     @staticmethod
+    def send_issue_fixed(db: Session, tenant_id: int, title: str, property_title: str):
+        """Send issue fixed notification to tenant"""
+        return NotificationService.create_notification(
+            db,
+            tenant_id,
+            "Issue Fixed",
+            f"Your issue \"{title}\" at {property_title} has been resolved",
+            "issue_fixed"
+        )
+    
+    @staticmethod
     def send_declaration_submitted(db: Session, user_id: int, month: str):
         """Send declaration submitted notification"""
         return NotificationService.create_notification(

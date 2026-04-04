@@ -5,7 +5,7 @@ from app.core import get_db, get_current_landlord, get_current_tenant
 from app.schemas import LandlordDashboardStats, TenantDashboardStats
 from app.models import (
     LandlordProfile, TenantProfile, Property, Lease, Payment, 
-    IssueDeclaration, MonthlyDeclaration
+    IssueDeclaration, PropertyCheckup
 )
 from typing import List
 from datetime import datetime, timedelta
@@ -109,21 +109,22 @@ def get_tenant_dashboard(
     for lease in active_leases:
         property = lease.property
         upcoming_payments.append({
+            "property_id": property.id,
             "property_title": property.title,
             "amount": lease.monthly_rent,
             "month": next_month,
             "lease_id": lease.id
         })
     
-    # Check if declared this month
-    declared_this_month = db.query(MonthlyDeclaration).filter(
-        MonthlyDeclaration.month == current_month
+    # Check if checked property this month
+    checked_this_month = db.query(PropertyCheckup).filter(
+        PropertyCheckup.month == current_month
     ).count() > 0
     
     return TenantDashboardStats(
         active_leases=active_leases_count,
         upcoming_payments=upcoming_payments,
-        declared_this_month=declared_this_month
+        declared_this_month=checked_this_month
     )
 
 @router.get("/earnings")

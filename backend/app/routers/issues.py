@@ -37,7 +37,7 @@ def submit_issue(
     
     # Notify landlord
     property = db.query(Property).filter(Property.id == issue_data.property_id).first()
-    if property:
+    if property and property.landlord:
         NotificationService.send_issue_submitted(
             db,
             property.landlord.user_id,
@@ -82,6 +82,19 @@ def update_issue(
     issue = db.query(IssueDeclaration).filter(IssueDeclaration.id == issue_id).first()
     if not issue:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Issue not found")
+    
+    # Check if marking as fixed
+    new_status = issue_update.model_dump(exclude_unset=True).get('status')
+    if new_status == 'fixed':
+        # Notify tenant that issue is fixed
+        lease = db.query(Lease).filter(Lease.id == issue.lease_id).first()
+        if lease and lease.tenant:
+            NotificationService.send_issue_fixed(
+                db,
+                lease.tenant.user_id,
+                issue.title,
+                db.query(Property).filter(Property.id == issue.property_id).first().title
+            )
     
     for key, value in issue_update.model_dump(exclude_unset=True).items():
         setattr(issue, key, value)

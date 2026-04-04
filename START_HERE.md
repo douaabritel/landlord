@@ -1,5 +1,7 @@
 # 🏠 Property Management System - START HERE
 
+**Single full guide:** [DOCUMENTATION.md](DOCUMENTATION.md) (merges README, Quickstart, Architecture, Deployment, API, checklist, tips, and file layout.)
+
 Welcome! You have a **complete, production-ready MVP** for a B2C Moroccan property management system.
 
 ---

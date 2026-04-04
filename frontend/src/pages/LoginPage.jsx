@@ -18,10 +18,10 @@ export const LoginPage = () => {
 
     try {
       const response = await authService.login({ email, password })
-      const { access_token, user_id, role } = response.data
+      const { access_token, user_id, role, first_name } = response.data
       
       setToken(access_token)
-      setUser({ id: user_id, email, role })
+      setUser({ id: user_id, email, role, first_name })
       
       navigate(role === 'landlord' ? '/dashboard' : '/tenant-dashboard')
     } catch (err) {
@@ -33,41 +33,56 @@ export const LoginPage = () => {
 
   return (
     <div className="auth-container">
-      <div className="card">
-        <h2>Login</h2>
-        {error && <div className="alert error">{error}</div>}
+      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+        <h2 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '8px' }}>Welcome Back</h2>
+        <p style={{ color: '#6b7280', fontSize: '14px' }}>Sign in to manage your properties</p>
+      </div>
+
+      {error && <div className="alert error">{error}</div>}
+      
+      <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            required
+            disabled={loading}
+          />
+        </div>
         
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-            />
-          </div>
-          
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={loading}
-            />
-          </div>
-          
-          <button type="submit" className="button" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
+        <div className="form-group">
+          <label>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            required
+            disabled={loading}
+          />
+        </div>
         
-        <p style={{ marginTop: '20px', textAlign: 'center' }}>
-          Don't have an account? <Link to="/signup">Sign up</Link>
-        </p>
+        <button 
+          type="submit" 
+          className="button" 
+          disabled={loading}
+          style={{ width: '100%', padding: '12px', fontSize: '16px', fontWeight: '600' }}
+        >
+          {loading ? 'Logging in...' : 'Sign In'}
+        </button>
+      </form>
+      
+      <p style={{ marginTop: '24px', textAlign: 'center', color: '#6b7280', fontSize: '14px' }}>
+        Don't have an account? <Link to="/signup" style={{ color: '#6366f1', fontWeight: '600', textDecoration: 'none' }}>Create one</Link>
+      </p>
+
+      <div style={{ marginTop: '24px', padding: '16px', backgroundColor: '#f0f4ff', borderRadius: '8px', fontSize: '13px', color: '#4338ca' }}>
+        <strong>Demo Credentials:</strong><br/>
+        Landlord: landlord@example.com / password123<br/>
+        Tenant: tenant@example.com / password123
       </div>
     </div>
   )

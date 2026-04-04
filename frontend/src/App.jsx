@@ -14,9 +14,13 @@ import PropertiesPage from './pages/PropertiesPage'
 import CreatePropertyPage from './pages/CreatePropertyPage'
 import PropertyDetailPage from './pages/PropertyDetailPage'
 import IssuesPage from './pages/IssuesPage'
+import { PaymentHistoryPage } from './pages/PaymentHistoryPage'
 
 // Tenant Pages
 import TenantDashboard from './pages/TenantDashboard'
+import TenantIssuesPage from './pages/TenantIssuesPage'
+import PaymentsPage from './pages/PaymentsPage'
+import { PropertyCheckupPage } from './pages/PropertyCheckupPage'
 
 function App() {
   return (
@@ -73,6 +77,15 @@ function App() {
             </PrivateRoute>
           }
         />
+
+        <Route
+          path="/payment-history"
+          element={
+            <PrivateRoute requiredRole="landlord">
+              <PaymentHistoryPage />
+            </PrivateRoute>
+          }
+        />
         
         {/* Tenant Routes */}
         <Route
@@ -85,10 +98,28 @@ function App() {
         />
         
         <Route
-          path="/my-properties"
+          path="/payments"
           element={
             <PrivateRoute requiredRole="tenant">
-              <PropertiesPage />
+              <PaymentsPage />
+            </PrivateRoute>
+          }
+        />
+        
+        <Route
+          path="/property-checkup"
+          element={
+            <PrivateRoute requiredRole="tenant">
+              <PropertyCheckupPage />
+            </PrivateRoute>
+          }
+        />
+        
+        <Route
+          path="/my-issues"
+          element={
+            <PrivateRoute requiredRole="tenant">
+              <TenantIssuesPage />
             </PrivateRoute>
           }
         />

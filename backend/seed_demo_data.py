@@ -8,13 +8,24 @@ Usage:
 """
 
 from datetime import datetime, timedelta
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.core import SessionLocal, engine
 from app.models import (
     Base, User, LandlordProfile, TenantProfile, Property, Lease,
-    Payment, MonthlyDeclaration, IssueDeclaration, UserRole
+    Payment, PropertyCheckup, IssueDeclaration, UserRole
 )
 from app.core.security import hash_password
+from app.services.payment_service import PaymentService
+
+
+def _reset_demo_tables(db: Session) -> None:
+    """Clear app tables so seeding is idempotent (safe after reclone + existing DB)."""
+    db.execute(
+        text("TRUNCATE TABLE users RESTART IDENTITY CASCADE")
+    )
+    db.commit()
+
 
 def seed_database():
     # Create all tables
@@ -22,11 +33,8 @@ def seed_database():
     db = SessionLocal()
     
     try:
-        # Clear existing data (optional)
-        # db.query(User).delete()
-        # db.commit()
-        
         print("🌱 Seeding demo data...")
+        _reset_demo_tables(db)
         
         # Create landlords
         landlord_user = User(
@@ -104,7 +112,7 @@ def seed_database():
             bedrooms=2,
             bathrooms=1,
             monthly_rent=5000,
-            is_available=False  # Has tenant
+            is_available=True  # Will be calculated dynamically based on leases
         )
         db.add(property1)
         db.flush()
@@ -119,7 +127,7 @@ def seed_database():
             bedrooms=3,
             bathrooms=2,
             monthly_rent=8000,
-            is_available=True
+            is_available=True  # Will be calculated dynamically based on leases
         )
         db.add(property2)
         db.flush()
@@ -134,7 +142,7 @@ def seed_database():
             bedrooms=1,
             bathrooms=1,
             monthly_rent=3500,
-            is_available=False
+            is_available=True  # Will be calculated dynamically based on leases
         )
         db.add(property3)
         db.flush()
@@ -165,11 +173,14 @@ def seed_database():
         db.add(lease2)
         db.flush()
         
-        # Create monthly declarations
+        # property2 (Essaouira) intentionally has NO lease
+        # It will automatically show as available via the has_active_lease computed property
+        
+        # Create property checkups
         current_month = datetime.utcnow().strftime("%Y-%m")
         last_month = (datetime.utcnow() - timedelta(days=30)).strftime("%Y-%m")
         
-        declaration1 = MonthlyDeclaration(
+        checkup1 = PropertyCheckup(
             property_id=property1.id,
             lease_id=lease1.id,
             month=current_month,
@@ -179,10 +190,10 @@ def seed_database():
             notes="Apartment is in excellent condition",
             acknowledgement=True
         )
-        db.add(declaration1)
+        db.add(checkup1)
         db.flush()
         
-        declaration2 = MonthlyDeclaration(
+        checkup2 = PropertyCheckup(
             property_id=property3.id,
             lease_id=lease2.id,
             month=current_month,
@@ -192,30 +203,67 @@ def seed_database():
             notes="Studio is well-maintained",
             acknowledgement=True
         )
-        db.add(declaration2)
+        db.add(checkup2)
         db.flush()
         
-        # Create payments
-        payment1 = Payment(
+        # Create payments for multiple months
+        # January 2026 - LATE payment (paid 15+ days after month end)
+        jan_payment_date = datetime(2026, 2, 20)
+        payment_jan = Payment(
             lease_id=lease1.id,
             amount=5000,
             commission_amount=750,  # 15%
             landlord_amount=4250,   # 85%
-            month=last_month,
+            month="2026-01",
             status="completed",
-            payment_date=datetime.utcnow() - timedelta(days=30)
+            payment_date=jan_payment_date,
+            payment_status=PaymentService.calculate_payment_status(jan_payment_date, "2026-01")
         )
-        db.add(payment1)
+        db.add(payment_jan)
         db.flush()
         
+        # February 2026 - LATE payment (paid in early March)
+        feb_payment_date = datetime(2026, 3, 2)
+        payment_feb = Payment(
+            lease_id=lease1.id,
+            amount=5000,
+            commission_amount=750,  # 15%
+            landlord_amount=4250,   # 85%
+            month="2026-02",
+            status="completed",
+            payment_date=feb_payment_date,
+            payment_status=PaymentService.calculate_payment_status(feb_payment_date, "2026-02")
+        )
+        db.add(payment_feb)
+        db.flush()
+        
+        # March 2026 - EARLY payment (paid early in the month)
+        mar_payment_date = datetime(2026, 3, 5)
+        payment_mar = Payment(
+            lease_id=lease1.id,
+            amount=5000,
+            commission_amount=750,  # 15%
+            landlord_amount=4250,   # 85%
+            month="2026-03",
+            status="completed",
+            payment_date=mar_payment_date,
+            payment_status=PaymentService.calculate_payment_status(mar_payment_date, "2026-03")
+        )
+        db.add(payment_mar)
+        db.flush()
+        
+        # Second tenant - Started in January but hasn't paid anything yet (very behind)
+        # They owe January, February, and March - only April payment made today
+        apr_payment_date = datetime.utcnow()
         payment2 = Payment(
             lease_id=lease2.id,
             amount=3500,
             commission_amount=525,  # 15%
             landlord_amount=2975,   # 85%
-            month=last_month,
+            month="2026-04",
             status="completed",
-            payment_date=datetime.utcnow() - timedelta(days=25)
+            payment_date=apr_payment_date,
+            payment_status=PaymentService.calculate_payment_status(apr_payment_date, "2026-04")
         )
         db.add(payment2)
         db.flush()
@@ -267,15 +315,17 @@ def seed_database():
         print("\n📊 Sample Data Created:")
         print("  - 2 Landlords")
         print("  - 2 Tenants")
-        print("  - 3 Properties")
+        print("  - 3 Properties (1 available, 2 occupied)")
         print("  - 2 Active Leases")
-        print("  - 2 Monthly Declarations")
-        print("  - 2 Payments ($5000 + $3500)")
+        print("  - 2 Property Checkups")
+        print("  - 4 Payments ($5000 + $5000 + $5000 + $3500)")
         print("  - 2 Issues (1 open, 1 resolved)")
-        print("\n💰 Platform Commission Earned:")
-        print("  - From payment 1: $750 (15% of $5000)")
-        print("  - From payment 2: $525 (15% of $3500)")
-        print("  - Total: $1275")
+        print("💰 Platform Commission Earned:")
+        print("  - From payment 1 (Jan): $750 (15% of $5000)")
+        print("  - From payment 2 (Feb): $750 (15% of $5000)")
+        print("  - From payment 3 (Mar): $750 (15% of $5000)")
+        print("  - From payment 4 (Apr): $525 (15% of $3500)")
+        print("  - Total: $2775")
         
     except Exception as e:
         db.rollback()

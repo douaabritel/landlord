@@ -10,7 +10,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/signup", response_model=TokenResponse)
 def signup(signup_data: SignupRequest, db: Session = Depends(get_db)):
-    """Register a new user (landlord or tenant)"""
+    """Register a new user - LANDLORDS ONLY. Tenants must use invitation link."""
+    # Prevent tenant signup - they must use invitation link
+    if signup_data.role.value == "tenant":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tenants must be invited by a landlord. Please use your invitation link."
+        )
+    
     user = AuthService.register_user(
         db=db,
         email=signup_data.email,

@@ -80,8 +80,13 @@ class Property(Base):
     landlord = relationship("LandlordProfile", back_populates="properties")
     leases = relationship("Lease", back_populates="property")
     issues = relationship("IssueDeclaration", back_populates="property")
-    monthly_declarations = relationship("MonthlyDeclaration", back_populates="property")
+    property_checkups = relationship("PropertyCheckup", back_populates="property")
     documents = relationship("Document", back_populates="property")
+    
+    @property
+    def has_active_lease(self):
+        """Check if property has any active leases"""
+        return any(lease.is_active for lease in self.leases)
 
 class Lease(Base):
     __tablename__ = "leases"
@@ -109,16 +114,17 @@ class Payment(Base):
     commission_amount = Column(Float, nullable=False)  # Platform commission
     landlord_amount = Column(Float, nullable=False)  # Amount to landlord
     payment_date = Column(DateTime, default=datetime.utcnow)
-    month = Column(String(7), nullable=False)  # "2026-04" format
+    month = Column(String(7), nullable=False)  # "2026-04" format - which month is this payment for
     status = Column(String(20), default="completed")  # completed, pending, failed
+    payment_status = Column(String(20), default="on_time")  # on_time, early, late
     stripe_payment_id = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     lease = relationship("Lease", back_populates="payments")
 
-class MonthlyDeclaration(Base):
-    __tablename__ = "monthly_declarations"
+class PropertyCheckup(Base):
+    __tablename__ = "property_checkups"
     
     id = Column(Integer, primary_key=True, index=True)
     property_id = Column(Integer, ForeignKey("properties.id"), nullable=False)
@@ -129,11 +135,11 @@ class MonthlyDeclaration(Base):
     no_damage = Column(Boolean, nullable=False)
     notes = Column(Text, nullable=True)
     acknowledgement = Column(Boolean, nullable=False)
-    declared_at = Column(DateTime, default=datetime.utcnow)
+    checked_at = Column(DateTime, default=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    property = relationship("Property", back_populates="monthly_declarations")
+    property = relationship("Property", back_populates="property_checkups")
 
 class IssueDeclaration(Base):
     __tablename__ = "issue_declarations"
@@ -145,7 +151,8 @@ class IssueDeclaration(Base):
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     urgency = Column(SQLEnum(IssueUrgency), default=IssueUrgency.MEDIUM)
-    status = Column(String(20), default="open")  # open, in_progress, resolved
+    status = Column(String(20), default="open")  # open, in_progress, fixed
+    reported_by_tenant = Column(Boolean, default=True)
     image_url = Column(String(500), nullable=True)
     declared_at = Column(DateTime, default=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)

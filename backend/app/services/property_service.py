@@ -18,7 +18,11 @@ class PropertyService:
     @staticmethod
     def get_landlord_properties(db: Session, landlord_id: int):
         """Get all properties for a landlord"""
-        return db.query(Property).filter(Property.landlord_id == landlord_id).all()
+        properties = db.query(Property).filter(Property.landlord_id == landlord_id).all()
+        # Update is_available based on active leases
+        for prop in properties:
+            prop.is_available = not prop.has_active_lease
+        return properties
     
     @staticmethod
     def get_property(db: Session, property_id: int):
@@ -29,6 +33,8 @@ class PropertyService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Property not found"
             )
+        # Update is_available based on active leases
+        property.is_available = not property.has_active_lease
         return property
     
     @staticmethod

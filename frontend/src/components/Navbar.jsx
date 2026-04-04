@@ -14,22 +14,28 @@ export const Navbar = () => {
   return (
     <div className="navbar">
       <h1>
-        <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
-          🏠 Property Management
+        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          PropertyHub
         </Link>
       </h1>
       
       {isAuthenticated ? (
-        <div>
-          <span style={{ marginRight: '20px' }}>
-            {user?.role === 'landlord' ? '👨‍💼 Landlord' : '👤 Tenant'} - {user?.email}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <span style={{ fontSize: '14px', fontWeight: '500', color: '#6b7280' }}>
+            {user?.role === 'landlord' ? '👨‍💼' : '👤'} {user?.first_name || user?.email}
           </span>
-          <button onClick={handleLogout} style={{ cursor: 'pointer' }}>Logout</button>
+          <button 
+            onClick={handleLogout}
+            className="button"
+            style={{ padding: '8px 16px', fontSize: '14px', margin: '0' }}
+          >
+            Logout
+          </button>
         </div>
       ) : (
-        <div>
-          <Link to="/login" style={{ marginRight: '10px' }}>Login</Link>
-          <Link to="/signup">Sign Up</Link>
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <Link to="/login" className="button secondary">Login</Link>
+          <Link to="/signup" className="button">Sign Up</Link>
         </div>
       )}
     </div>

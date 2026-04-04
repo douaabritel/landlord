@@ -1,18 +1,42 @@
 from sqlalchemy.orm import Session
-from app.models import Payment, Commission, Lease, MonthlyDeclaration
+from app.models import Payment, Commission, Lease, PropertyCheckup
 from app.core.config import settings
-from datetime import datetime
+from datetime import datetime, timedelta
 from fastapi import HTTPException, status
 
 class PaymentService:
     @staticmethod
     def check_declaration_exists(db: Session, lease_id: int, month: str) -> bool:
-        """Check if monthly declaration exists for the given month"""
-        declaration = db.query(MonthlyDeclaration).filter(
-            MonthlyDeclaration.lease_id == lease_id,
-            MonthlyDeclaration.month == month
+        """Check if property checkup exists for the given month"""
+        checkup = db.query(PropertyCheckup).filter(
+            PropertyCheckup.lease_id == lease_id,
+            PropertyCheckup.month == month
         ).first()
-        return declaration is not None
+        return checkup is not None
+    
+    @staticmethod
+    def calculate_payment_status(payment_date: datetime, month: str) -> str:
+        """
+        Calculate if payment is early, on_time, or late
+        Assume rent is due on the last day of the month being paid for
+        """
+        # Parse month to get due date (last day of month)
+        year, month_num = map(int, month.split('-'))
+        # Get last day of month
+        if month_num == 12:
+            due_date = datetime(year + 1, 1, 1) - timedelta(days=1)
+        else:
+            due_date = datetime(year, month_num + 1, 1) - timedelta(days=1)
+        
+        # Set due date to end of day
+        due_date = due_date.replace(hour=23, minute=59, second=59)
+        
+        if payment_date < due_date:
+            return "early"  # Paid before due date
+        elif payment_date <= due_date + timedelta(days=5):
+            return "on_time"  # Paid on or up to 5 days after due date
+        else:
+            return "late"  # Paid more than 5 days after due date
     
     @staticmethod
     def process_payment(db: Session, lease_id: int, amount: float, month: str):
@@ -30,12 +54,64 @@ class PaymentService:
         if not declaration_exists:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Monthly declaration must be completed before payment"
+                detail="Property checkup must be completed before payment"
             )
+        
+        # Check for unpaid previous months (enforce sequential payment)
+        year, month_num = map(int, month.split('-'))
+        current_month = datetime.utcnow()
+        
+        # Iterate backwards through months from the current payment month
+        check_year, check_month = year, month_num
+        while True:
+            # Stop if we've gone before the lease start date
+            if datetime(check_year, check_month, 1) < lease.start_date:
+                break
+            
+            # Skip checking the current month being paid
+            if check_year == year and check_month == month_num:
+                check_month -= 1
+                if check_month == 0:
+                    check_month = 12
+                    check_year -= 1
+                continue
+            
+            # Stop checking months that haven't ended yet
+            if check_month == 12:
+                month_end = datetime(check_year + 1, 1, 1) - timedelta(days=1)
+            else:
+                month_end = datetime(check_year, check_month + 1, 1) - timedelta(days=1)
+            
+            if month_end >= current_month:
+                break
+            
+            check_month_str = f"{check_year:04d}-{check_month:02d}"
+            
+            # Check if payment exists for this past month
+            past_payment = db.query(Payment).filter(
+                Payment.lease_id == lease_id,
+                Payment.month == check_month_str
+            ).first()
+            
+            if not past_payment:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Cannot pay for {month} while {check_month_str} is still unpaid. Please pay outstanding months in order."
+                )
+            
+            # Move to previous month
+            check_month -= 1
+            if check_month == 0:
+                check_month = 12
+                check_year -= 1
         
         # Calculate commission
         commission_amount = amount * settings.COMMISSION_RATE
         landlord_amount = amount - commission_amount
+        
+        # Determine payment status (early, on_time, late) based on when payment is being made
+        now = datetime.utcnow()
+        payment_status = PaymentService.calculate_payment_status(now, month)
         
         # Create payment record
         payment = Payment(
@@ -45,7 +121,8 @@ class PaymentService:
             landlord_amount=landlord_amount,
             month=month,
             status="completed",
-            payment_date=datetime.utcnow()
+            payment_status=payment_status,
+            payment_date=now
         )
         db.add(payment)
         db.flush()

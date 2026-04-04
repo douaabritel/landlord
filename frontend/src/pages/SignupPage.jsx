@@ -61,45 +61,45 @@ export const SignupPage = () => {
       console.log('=== SIGNUP START ===')
       console.log('Signing up with:', { email: formData.email, role: formData.role })
       
-      const signupRes = await authService.signup(formData)
-      console.log('✅ Signup successful:', signupRes.status, signupRes.data)
+      let response
       
-      console.log('=== LOGIN START ===')
-      const loginResponse = await authService.login({
-        email: formData.email,
-        password: formData.password,
-      })
+      // If there's an invitation token, use the signup-with-invite endpoint
+      if (invitationInfo && searchParams.get('token')) {
+        console.log('=== SIGNUP WITH INVITE ===')
+        response = await authService.signupWithInvite({
+          token: searchParams.get('token'),
+          first_name: formData.first_name,
+          last_name: formData.last_name,
+          email: formData.email,
+          phone_number: formData.phone_number,
+          password: formData.password,
+        })
+        console.log('✅ Signup with invite successful:', response.status)
+      } else {
+        // Regular signup, then login
+        const signupRes = await authService.signup(formData)
+        console.log('✅ Signup successful:', signupRes.status, signupRes.data)
+        
+        console.log('=== LOGIN START ===')
+        response = await authService.login({
+          email: formData.email,
+          password: formData.password,
+        })
+        console.log('✅ Login successful:', response.status)
+      }
       
-      console.log('✅ Login successful:', loginResponse.status)
-      console.log('Login data:', loginResponse.data)
-      
-      const { access_token, user_id, role } = loginResponse.data
+      console.log('Response data:', response.data)
+      const { access_token, user_id, role } = response.data
       
       if (!access_token || !user_id) {
-        throw new Error('Missing token or user_id in login response')
+        throw new Error('Missing token or user_id in response')
       }
       
       setToken(access_token)
       setUser({ id: user_id, email: formData.email, role })
       console.log('✅ Token and user set')
       
-      // If this is an invitation signup, assign the tenant to the property
-      if (invitationInfo && invitationInfo.property_id) {
-        try {
-          console.log('=== ASSIGN TENANT START ===')
-          const now = new Date()
-          const assignRes = await propertyService.assignTenant(invitationInfo.property_id, {
-            tenant_id: user_id,
-            monthly_rent: invitationInfo.monthly_rent || 0,
-            start_date: now.toISOString(),
-          })
-          console.log('✅ Tenant assigned:', assignRes.data)
-        } catch (assignErr) {
-          console.error('⚠️ Failed to assign tenant (non-blocking):', assignErr.response?.data || assignErr.message)
-        }
-      }
-      
-      const destination = role === 'landlord' ? '/dashboard' : '/tenant-dashboard'
+      const destination = role === 'tenant' ? '/tenant-dashboard' : '/dashboard'
       console.log('=== REDIRECTING TO:', destination)
       navigate(destination)
       
@@ -215,9 +215,12 @@ export const SignupPage = () => {
                 onChange={handleChange}
                 disabled={loading}
               >
-                <option value="tenant">Tenant</option>
-                <option value="landlord">Landlord</option>
+                <option value="landlord">Landlord (Property Owner)</option>
+                <option value="tenant" disabled>Tenant (Invitation Required)</option>
               </select>
+              <small style={{ color: '#666', marginTop: '5px', display: 'block' }}>
+                Tenants must be invited by a landlord to join. Use your invitation link to sign up as a tenant.
+              </small>
             </div>
           )}
           

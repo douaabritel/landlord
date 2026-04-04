@@ -105,6 +105,9 @@ class InvitationService:
         db.add(lease)
         db.flush()
         
+        # Mark property as occupied
+        property_obj.is_available = False
+        
         # Mark invitation as used
         invitation.is_used = True
         invitation.used_at = datetime.utcnow()
