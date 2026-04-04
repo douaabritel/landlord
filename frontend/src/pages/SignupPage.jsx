@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { authService, invitationService, propertyService } from '../services'
 import { useAuthStore } from '../context/store'
+import TermsModal from '../components/TermsModal'
 
 export const SignupPage = () => {
   const [formData, setFormData] = useState({
@@ -17,6 +18,9 @@ export const SignupPage = () => {
   const [loading, setLoading] = useState(false)
   const [invitationInfo, setInvitationInfo] = useState(null)
   const [loadingInvitation, setLoadingInvitation] = useState(false)
+  const [showTermsModal, setShowTermsModal] = useState(false)
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [pendingSubmit, setPendingSubmit] = useState(false)
   const navigate = useNavigate()
   const { setUser, setToken } = useAuthStore()
   const [searchParams] = useSearchParams()
@@ -55,6 +59,14 @@ export const SignupPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    
+    // Show terms modal if not accepted yet
+    if (!termsAccepted) {
+      setShowTermsModal(true)
+      setPendingSubmit(true)
+      return
+    }
+    
     setLoading(true)
 
     try {
@@ -113,6 +125,22 @@ export const SignupPage = () => {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleTermsAccept = () => {
+    setTermsAccepted(true)
+    setShowTermsModal(false)
+    setPendingSubmit(false)
+    // Automatically submit if form was pending
+    if (pendingSubmit) {
+      handleSubmit({ preventDefault: () => {} })
+    }
+  }
+
+  const handleTermsDecline = () => {
+    setShowTermsModal(false)
+    setPendingSubmit(false)
+    setError('You must accept the Terms and Conditions to continue.')
   }
 
   if (loadingInvitation) {
@@ -246,6 +274,13 @@ export const SignupPage = () => {
           Already have an account? <Link to="/login">Login</Link>
         </p>
       </div>
+
+      <TermsModal 
+        isOpen={showTermsModal}
+        userRole={formData.role}
+        onAccept={handleTermsAccept}
+        onDecline={handleTermsDecline}
+      />
     </div>
   )
 }

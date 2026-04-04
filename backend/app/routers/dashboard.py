@@ -38,8 +38,8 @@ def get_landlord_dashboard(
         Lease.is_active == True
     ).count()
     
-    # Calculate unpaid rents (this month - assuming no payment yet)
-    current_month = datetime.utcnow().strftime("%Y-%m")
+    # Calculate unpaid rents (payments past deadline that haven't been paid)
+    current_date = datetime.utcnow()
     unpaid_rents = 0.0
     
     leases = db.query(Lease).join(Property).filter(
@@ -48,12 +48,46 @@ def get_landlord_dashboard(
     ).all()
     
     for lease in leases:
-        payment_exists = db.query(Payment).filter(
-            Payment.lease_id == lease.id,
-            Payment.month == current_month
-        ).first()
-        if not payment_exists:
-            unpaid_rents += lease.monthly_rent
+        # Get the payment due day for this lease
+        due_day = lease.payment_due_day or lease.start_date.day
+        
+        # Check all past months from lease start to last completed month
+        lease_start = lease.start_date
+        year, month = lease_start.year, lease_start.month
+        
+        while True:
+            month_str = f"{year:04d}-{month:02d}"
+            
+            # Calculate the due date for this month (based on payment_due_day)
+            try:
+                due_date = datetime(year, month, due_day)
+            except ValueError:
+                # If due_day doesn't exist in this month (e.g., Feb 30), use last day of month
+                if month == 12:
+                    due_date = datetime(year + 1, 1, 1) - timedelta(days=1)
+                else:
+                    due_date = datetime(year, month + 1, 1) - timedelta(days=1)
+            
+            # Stop if the due date hasn't passed yet (set to end of day for comparison)
+            due_date_eod = due_date.replace(hour=23, minute=59, second=59)
+            if due_date_eod >= current_date:
+                break
+            
+            # Check if payment exists for this month
+            payment_exists = db.query(Payment).filter(
+                Payment.lease_id == lease.id,
+                Payment.month == month_str
+            ).first()
+            
+            # If no payment found and due date has passed, it's unpaid
+            if not payment_exists:
+                unpaid_rents += lease.monthly_rent
+            
+            # Move to next month
+            month += 1
+            if month > 12:
+                month = 1
+                year += 1
     
     # Count open issues
     open_issues = db.query(IssueDeclaration).join(Property).filter(

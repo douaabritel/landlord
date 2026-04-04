@@ -27,18 +27,18 @@ export const TenantDashboard = () => {
   return (
     <div className="container">
       <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '700', color: '#1f2937', marginBottom: '8px' }}>
-          👋 Tenant Dashboard
+        <h1 style={{ fontSize: '32px', fontWeight: '700', color: '#f1f5f9', marginBottom: '8px' }}>
+          Tenant Dashboard
         </h1>
-        <p style={{ color: '#6b7280', fontSize: '14px' }}>Manage your rental properties and payments</p>
+        <p style={{ color: '#cbd5e1', fontSize: '14px' }}>Manage your rental properties and payments</p>
       </div>
       
-      {error && <div className="alert error">❌ {error}</div>}
+      {error && <div className="alert error">{error}</div>}
       
       {!stats?.declared_this_month && (
         <div className="alert warning" style={{ marginBottom: '24px' }}>
           <strong>Important:</strong> You must complete the property checkup before paying rent.
-          <Link to="/property-checkup" style={{ marginLeft: '12px', fontWeight: '600', textDecoration: 'none' }}>Complete Checkup →</Link>
+          <Link to="/property-checkup" style={{ marginLeft: '12px', fontWeight: '600', textDecoration: 'none', color: '#2dd4bf' }}>Complete Checkup →</Link>
         </div>
       )}
       
@@ -73,13 +73,13 @@ export const TenantDashboard = () => {
       
       {stats?.upcoming_payments?.length > 0 && (
         <div className="card">
-          <h2>📊 Upcoming Payments</h2>
+          <h2>Upcoming Payments</h2>
           <div className="table-responsive">
             <table>
               <thead>
                 <tr>
-                  <th>📍 Property</th>
-                  <th>💵 Amount</th>
+                  <th>Property</th>
+                  <th>Amount</th>
                   <th>Month</th>
                   <th>Action</th>
                 </tr>
@@ -87,9 +87,9 @@ export const TenantDashboard = () => {
               <tbody>
                 {stats.upcoming_payments.map((payment, idx) => (
                   <tr key={idx}>
-                    <td style={{ fontWeight: '600' }}>{payment.property_title}</td>
-                    <td style={{ fontWeight: '600', color: '#6366f1' }}>${payment.amount.toFixed(2)}</td>
-                    <td>{payment.month}</td>
+                    <td style={{ fontWeight: '600', color: '#f1f5f9' }}>{payment.property_title}</td>
+                    <td style={{ fontWeight: '600', color: '#2dd4bf' }}>${payment.amount.toFixed(2)}</td>
+                    <td style={{ color: '#cbd5e1' }}>{payment.month}</td>
                     <td>
                       <Link to="/payments" className="button" style={{ fontSize: '12px', padding: '6px 12px', backgroundColor: '#10b981' }}>
                         Pay Now

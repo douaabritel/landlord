@@ -94,12 +94,14 @@ class InvitationService:
         # Create lease (assign tenant to property)
         property_obj = db.query(Property).filter(Property.id == invitation.property_id).first()
         
+        start_date = datetime.utcnow()
         lease = Lease(
             property_id=invitation.property_id,
             tenant_id=tenant_profile.id,
-            start_date=datetime.utcnow(),
-            end_date=datetime.utcnow() + timedelta(days=365),  # 1-year lease
+            start_date=start_date,
+            end_date=start_date + timedelta(days=365),  # 1-year lease
             monthly_rent=property_obj.monthly_rent,
+            payment_due_day=start_date.day,  # Payment due on the same day each month
             is_active=True
         )
         db.add(lease)

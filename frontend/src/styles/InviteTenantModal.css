@@ -4,149 +4,265 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .invite-modal {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, #0f172a 0%, #1a2b4a 100%);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 
+              0 0 40px rgba(20, 184, 166, 0.2);
   max-width: 500px;
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
+  border: 2px solid rgba(20, 184, 166, 0.3);
 }
 
 .invite-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 28px 28px;
+  border-bottom: 2px solid rgba(20, 184, 166, 0.2);
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(6, 182, 212, 0.05) 100%);
 }
 
 .invite-modal-header h2 {
   margin: 0;
-  font-size: 20px;
-  color: #333;
+  font-size: 24px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: -0.5px;
 }
 
 .invite-close-btn {
   background: none;
   border: none;
-  font-size: 28px;
+  font-size: 32px;
   cursor: pointer;
-  color: #666;
+  color: #cbd5e1;
   padding: 0;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s ease;
+  border-radius: 8px;
 }
 
 .invite-close-btn:hover {
-  color: #000;
+  background: rgba(20, 184, 166, 0.1);
+  color: #2dd4bf;
 }
 
 .invite-modal-body {
-  padding: 24px;
+  padding: 28px;
 }
 
 .invite-modal-body .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .invite-modal-body label {
   display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: #333;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .invite-modal-body input {
   width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 14px 16px;
+  border: 2px solid rgba(20, 184, 166, 0.3);
+  border-radius: 8px;
   font-size: 14px;
   font-family: inherit;
   box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.6);
+  color: #f1f5f9;
+  transition: all 0.3s ease;
+}
+
+.invite-modal-body input::placeholder {
+  color: #64748b;
 }
 
 .invite-modal-body input:focus {
   outline: none;
-  border-color: #4CAF50;
-  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+  border-color: #2dd4bf;
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1), 0 0 12px rgba(20, 184, 166, 0.2);
 }
 
 .invite-modal-body input:disabled {
-  background: #f5f5f5;
+  background: rgba(30, 40, 60, 0.5);
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .invite-link-box {
-  background: #f5f5f5;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  padding: 12px;
+  background: rgba(20, 184, 166, 0.1);
+  border: 2px solid rgba(20, 184, 166, 0.3);
+  border-radius: 8px;
+  padding: 16px;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .invite-link-box code {
-  flex: 1;
   font-size: 12px;
   word-break: break-all;
   font-family: 'Courier New', monospace;
-  color: #666;
+  color: #2dd4bf;
+  background: rgba(15, 23, 42, 0.6);
+  padding: 12px;
+  border-radius: 6px;
+  line-height: 1.6;
 }
 
 .invite-info-text {
   font-size: 14px;
-  color: #666;
-  margin: 12px 0;
+  color: #cbd5e1;
+  margin: 16px 0;
+  line-height: 1.6;
+}
+
+.invite-success-message {
+  animation: fadeIn 0.3s ease-in-out;
 }
 
 .invite-form-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
-  margin-top: 24px;
+  margin-top: 28px;
 }
 
 .invite-modal-body .button {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 120px;
 }
 
 .invite-modal-body .button.primary {
-  background: #4CAF50;
+  background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
   color: white;
+  box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);
 }
 
 .invite-modal-body .button.primary:hover:not(:disabled) {
-  background: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.4);
+  background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%);
 }
 
 .invite-modal-body .button.secondary {
-  background: #f0f0f0;
-  color: #333;
-  border: 1px solid #ddd;
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 2px solid rgba(148, 163, 184, 0.3);
 }
 
 .invite-modal-body .button.secondary:hover:not(:disabled) {
-  background: #e0e0e0;
+  background: rgba(148, 163, 184, 0.25);
+  border-color: rgba(148, 163, 184, 0.5);
+  color: #f1f5f9;
+}
+
+.invite-modal-body .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.alert {
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.alert.success {
+  background: rgba(16, 185, 129, 0.1);
+  border-left: 4px solid #10b981;
+  color: #a7f3d0;
+}
+
+.alert.error {
+  background: rgba(239, 68, 68, 0.1);
+  border-left: 4px solid #ef4444;
+  color: #fca5a5;
+}
+
+/* Scrollbar Styling */
+.invite-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.invite-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.invite-modal::-webkit-scrollbar-thumb {
+  background: rgba(20, 184, 166, 0.4);
+  border-radius: 4px;
+}
+
+.invite-modal::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 184, 166, 0.6);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .invite-modal {
+    max-width: 95%;
+  }
+
+  .invite-modal-header {
+    padding: 20px 24px;
+  }
+
+  .invite-modal-header h2 {
+    font-size: 20px;
+  }
+
+  .invite-modal-body {
+    padding: 20px 24px;
+  }
+
+  .invite-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .invite-modal-body .button {
+    width: 100%;
+  }
 }
 
 .invite-modal-body .button:disabled {

@@ -75,7 +75,8 @@ class PropertyService:
             tenant_id=tenant_id,
             monthly_rent=monthly_rent,
             start_date=start_date,
-            end_date=end_date
+            end_date=end_date,
+            payment_due_day=start_date.day  # Payment due on the same day each month
         )
         db.add(lease)
         db.commit()

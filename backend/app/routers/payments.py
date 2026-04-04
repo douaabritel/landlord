@@ -172,6 +172,9 @@ def get_landlord_overdue_payments(
     overdue_payments = []
     
     for lease in leases:
+        # Get the payment due day for this lease
+        due_day = lease.payment_due_day or lease.start_date.day
+        
         # For each month from lease start to last completed month, check if payment exists
         lease_start = lease.start_date
         
@@ -180,14 +183,19 @@ def get_landlord_overdue_payments(
         while True:
             month_str = f"{year:04d}-{month:02d}"
             
-            # Calculate the last day of this month
-            if month == 12:
-                last_day_of_month = datetime(year + 1, 1, 1) - timedelta(days=1)
-            else:
-                last_day_of_month = datetime(year, month + 1, 1) - timedelta(days=1)
+            # Calculate the due date for this month (based on payment_due_day)
+            try:
+                due_date = datetime(year, month, due_day)
+            except ValueError:
+                # If due_day doesn't exist in this month (e.g., Feb 30), use last day of month
+                if month == 12:
+                    due_date = datetime(year + 1, 1, 1) - timedelta(days=1)
+                else:
+                    due_date = datetime(year, month + 1, 1) - timedelta(days=1)
             
-            # Stop if this month hasn't ended yet
-            if last_day_of_month >= current_date:
+            # Stop if the due date hasn't passed yet (set to end of day for comparison)
+            due_date_eod = due_date.replace(hour=23, minute=59, second=59)
+            if due_date_eod >= current_date:
                 break
             
             # Check if payment exists for this month
@@ -196,12 +204,12 @@ def get_landlord_overdue_payments(
                 Payment.month == month_str
             ).first()
             
-            # If no payment found and month has ended, it's overdue
+            # If no payment found and due date has passed, it's overdue
             if not payment:
                 tenant = db.query(TenantProfile).filter(TenantProfile.id == lease.tenant_id).first()
                 prop = next((p for p in properties if p.id == lease.property_id), None)
                 
-                days_overdue = (current_date - last_day_of_month).days
+                days_overdue = (current_date - due_date).days
                 
                 overdue_payments.append({
                     "lease_id": lease.id,
@@ -211,7 +219,7 @@ def get_landlord_overdue_payments(
                     "tenant_email": tenant.user.email,
                     "amount": lease.monthly_rent,
                     "month": month_str,
-                    "due_date": last_day_of_month.isoformat(),
+                    "due_date": due_date.isoformat(),
                     "days_overdue": max(0, days_overdue)
                 })
             

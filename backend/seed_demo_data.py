@@ -157,6 +157,7 @@ def seed_database():
             start_date=start_date,
             end_date=end_date,
             monthly_rent=5000,
+            payment_due_day=start_date.day,
             is_active=True
         )
         db.add(lease1)
@@ -168,6 +169,7 @@ def seed_database():
             start_date=start_date,
             end_date=end_date,
             monthly_rent=3500,
+            payment_due_day=start_date.day,
             is_active=True
         )
         db.add(lease2)
@@ -217,7 +219,7 @@ def seed_database():
             month="2026-01",
             status="completed",
             payment_date=jan_payment_date,
-            payment_status=PaymentService.calculate_payment_status(jan_payment_date, "2026-01")
+            payment_status=PaymentService.calculate_payment_status(jan_payment_date, "2026-01", lease1)
         )
         db.add(payment_jan)
         db.flush()
@@ -232,7 +234,7 @@ def seed_database():
             month="2026-02",
             status="completed",
             payment_date=feb_payment_date,
-            payment_status=PaymentService.calculate_payment_status(feb_payment_date, "2026-02")
+            payment_status=PaymentService.calculate_payment_status(feb_payment_date, "2026-02", lease1)
         )
         db.add(payment_feb)
         db.flush()
@@ -247,27 +249,88 @@ def seed_database():
             month="2026-03",
             status="completed",
             payment_date=mar_payment_date,
-            payment_status=PaymentService.calculate_payment_status(mar_payment_date, "2026-03")
+            payment_status=PaymentService.calculate_payment_status(mar_payment_date, "2026-03", lease1)
         )
         db.add(payment_mar)
         db.flush()
         
-        # Second tenant - Started in January but hasn't paid anything yet (very behind)
-        # They owe January, February, and March - only April payment made today
-        apr_payment_date = datetime.utcnow()
-        payment2 = Payment(
+        # April 2026 - Payment made on time (before due date)
+        apr_payment_date = datetime(2026, 4, 1)
+        payment_apr = Payment(
+            lease_id=lease1.id,
+            amount=5000,
+            commission_amount=750,  # 15%
+            landlord_amount=4250,   # 85%
+            month="2026-04",
+            status="completed",
+            payment_date=apr_payment_date,
+            payment_status=PaymentService.calculate_payment_status(apr_payment_date, "2026-04", lease1)
+        )
+        db.add(payment_apr)
+        db.flush()
+        
+        # Second tenant - Started in January and has paid through March
+        # January payment
+        jan_payment_date2 = datetime(2026, 1, 15)
+        payment_lease2_jan = Payment(
+            lease_id=lease2.id,
+            amount=3500,
+            commission_amount=525,  # 15%
+            landlord_amount=2975,   # 85%
+            month="2026-01",
+            status="completed",
+            payment_date=jan_payment_date2,
+            payment_status=PaymentService.calculate_payment_status(jan_payment_date2, "2026-01", lease2)
+        )
+        db.add(payment_lease2_jan)
+        db.flush()
+        
+        # February payment
+        feb_payment_date2 = datetime(2026, 2, 10)
+        payment_lease2_feb = Payment(
+            lease_id=lease2.id,
+            amount=3500,
+            commission_amount=525,  # 15%
+            landlord_amount=2975,   # 85%
+            month="2026-02",
+            status="completed",
+            payment_date=feb_payment_date2,
+            payment_status=PaymentService.calculate_payment_status(feb_payment_date2, "2026-02", lease2)
+        )
+        db.add(payment_lease2_feb)
+        db.flush()
+        
+        # March payment
+        mar_payment_date2 = datetime(2026, 3, 15)
+        payment_lease2_mar = Payment(
+            lease_id=lease2.id,
+            amount=3500,
+            commission_amount=525,  # 15%
+            landlord_amount=2975,   # 85%
+            month="2026-03",
+            status="completed",
+            payment_date=mar_payment_date2,
+            payment_status=PaymentService.calculate_payment_status(mar_payment_date2, "2026-03", lease2)
+        )
+        db.add(payment_lease2_mar)
+        db.flush()
+        
+        # April payment for second tenant
+        apr_payment_date2 = datetime(2026, 4, 2)
+        payment_lease2_apr = Payment(
             lease_id=lease2.id,
             amount=3500,
             commission_amount=525,  # 15%
             landlord_amount=2975,   # 85%
             month="2026-04",
             status="completed",
-            payment_date=apr_payment_date,
-            payment_status=PaymentService.calculate_payment_status(apr_payment_date, "2026-04")
+            payment_date=apr_payment_date2,
+            payment_status=PaymentService.calculate_payment_status(apr_payment_date2, "2026-04", lease2)
         )
-        db.add(payment2)
+        db.add(payment_lease2_apr)
         db.flush()
         
+
         # Create issues
         issue1 = IssueDeclaration(
             property_id=property1.id,

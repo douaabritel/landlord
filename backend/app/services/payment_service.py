@@ -15,18 +15,26 @@ class PaymentService:
         return checkup is not None
     
     @staticmethod
-    def calculate_payment_status(payment_date: datetime, month: str) -> str:
+    def calculate_payment_status(payment_date: datetime, month: str, lease) -> str:
         """
         Calculate if payment is early, on_time, or late
-        Assume rent is due on the last day of the month being paid for
+        Payment due date is based on the tenant's lease start day (anniversary day each month)
         """
-        # Parse month to get due date (last day of month)
+        # Get the day from lease start_date
+        due_day = lease.payment_due_day or lease.start_date.day
+        
+        # Parse month to get the due date
         year, month_num = map(int, month.split('-'))
-        # Get last day of month
-        if month_num == 12:
-            due_date = datetime(year + 1, 1, 1) - timedelta(days=1)
-        else:
-            due_date = datetime(year, month_num + 1, 1) - timedelta(days=1)
+        
+        # Try to create a date with the due_day in the target month
+        try:
+            due_date = datetime(year, month_num, due_day)
+        except ValueError:
+            # If due_day doesn't exist in this month (e.g., Feb 30), use last day of month
+            if month_num == 12:
+                due_date = datetime(year + 1, 1, 1) - timedelta(days=1)
+            else:
+                due_date = datetime(year, month_num + 1, 1) - timedelta(days=1)
         
         # Set due date to end of day
         due_date = due_date.replace(hour=23, minute=59, second=59)
@@ -111,7 +119,7 @@ class PaymentService:
         
         # Determine payment status (early, on_time, late) based on when payment is being made
         now = datetime.utcnow()
-        payment_status = PaymentService.calculate_payment_status(now, month)
+        payment_status = PaymentService.calculate_payment_status(now, month, lease)
         
         # Create payment record
         payment = Payment(

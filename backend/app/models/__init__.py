@@ -97,6 +97,7 @@ class Lease(Base):
     start_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=True)
     monthly_rent = Column(Float, nullable=False)
+    payment_due_day = Column(Integer, default=None)  # Day of month when rent is due (based on start_date day)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
